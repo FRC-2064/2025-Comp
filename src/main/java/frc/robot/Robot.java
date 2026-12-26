@@ -8,99 +8,75 @@ import com.pathplanner.lib.commands.PathfindingCommand;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.Utils.Constants.ControlBoardConstants;
-import frc.robot.Utils.Constants.Limelight1Constants;
-import frc.robot.Utils.Constants.Limelight2Constants;
-import frc.robot.Utils.ControlBoard.AutoPoster;
-import frc.robot.Utils.ControlBoard.ControlBoardHelpers;
+import frc.robot.utils.Constants.ControlBoardConstants;
+import frc.robot.utils.Constants.Limelight1Constants;
+import frc.robot.utils.Constants.Limelight2Constants;
+import frc.robot.utils.Constants.Limelight3Constants;
+import frc.robot.utils.LimelightHelpers;
+import frc.robot.utils.controlboard.AutoPoster;
+import frc.robot.utils.controlboard.ControlBoardHelpers;
 
-
+/**
+ * Main robot lifecycle class for Leviathon (FRC 2025 — REEFSCAPE).
+ */
 public class Robot extends TimedRobot {
-  private Command m_autonomousCommand;
+    private static final int DISABLED_LIMELIGHT_THROTTLE = 800;
 
-  private final RobotContainer m_robotContainer;
-  public Robot() {
-    m_robotContainer = new RobotContainer();
-    PathfindingCommand.warmupCommand().schedule();
-    AutoPoster.postAutos();
-  }
+    private final RobotContainer robotContainer;
+    private Command autonomousCommand;
 
-  public void robotInit() {
-    // Pathfinding.setPathfinder(new RemoteADStar());
-    // ControlBoardHelpers.setLevel(ControlBoardConstants.REEF_LEVEL_2);
-    ControlBoardHelpers.setReefLocation(ControlBoardConstants.REEF_LOCATION_A);
-    ControlBoardHelpers.setScoreLocation(ControlBoardConstants.SCORE_REEF);
-    ControlBoardHelpers.setFeeder(ControlBoardConstants.FEEDER_LEFT);
-    ControlBoardHelpers.setCage(ControlBoardConstants.CAGE_LEFT);
-
-  }
-
-  @Override 
-  public void robotPeriodic() {
-    CommandScheduler.getInstance().run();
-  }
-
-  @Override
-  public void disabledInit() {
-    LimelightHelpers.SetThrottle(Limelight1Constants.LIMELIGHT_NAME, 800);
-    LimelightHelpers.SetThrottle(Limelight2Constants.LIMELIGHT_NAME, 800);
-  }
-
-  @Override
-  public void disabledPeriodic() {
-
-  }
-
-  @Override
-  public void disabledExit() {
-    LimelightHelpers.SetThrottle(Limelight1Constants.LIMELIGHT_NAME, 0);
-    LimelightHelpers.SetThrottle(Limelight2Constants.LIMELIGHT_NAME, 0);
-
-  }
-
-  @Override
-  public void autonomousInit() {
-    // m_autonomousCommand = m_robotContainer.drivebase.getAutonomousCommand(ControlBoardHelpers.getAuto());
-    // m_autonomousCommand = m_robotContainer.drivebase.getAutonomousCommand("J1 K1 L1 L1 K1");
-
-    // m_robotContainer.drivebase.zeroGyro();
-
-    m_autonomousCommand = m_robotContainer.getAuto();
-
-    
-    if (m_autonomousCommand != null) {
-      m_autonomousCommand.schedule();
+    public Robot() {
+        robotContainer = new RobotContainer();
+        PathfindingCommand.warmupCommand().schedule();
+        AutoPoster.postAutos();
     }
-  }
 
-  @Override
-  public void autonomousPeriodic() {}
-
-  @Override
-  public void autonomousExit() {}
-
-  @Override
-  public void teleopInit() {
-    if (m_autonomousCommand != null) {
-      m_autonomousCommand.cancel();
+    @Override
+    public void robotInit() {
+        ControlBoardHelpers.setReefLocation(ControlBoardConstants.REEF_LOCATION_A);
+        ControlBoardHelpers.setScoreLocation(ControlBoardConstants.SCORE_REEF);
+        ControlBoardHelpers.setFeeder(ControlBoardConstants.FEEDER_LEFT);
+        ControlBoardHelpers.setCage(ControlBoardConstants.CAGE_LEFT);
     }
-  }
 
-  @Override
-  public void teleopPeriodic() {
-  }
+    @Override
+    public void robotPeriodic() {
+        CommandScheduler.getInstance().run();
+    }
 
-  @Override
-  public void teleopExit() {}
+    @Override
+    public void disabledInit() {
+        setLimelightThrottle(DISABLED_LIMELIGHT_THROTTLE);
+    }
 
-  @Override
-  public void testInit() {
-    CommandScheduler.getInstance().cancelAll();
-  }
+    @Override
+    public void disabledExit() {
+        setLimelightThrottle(0);
+    }
 
-  @Override
-  public void testPeriodic() {}
+    @Override
+    public void autonomousInit() {
+        autonomousCommand = robotContainer.getAutonomousCommand();
+        if (autonomousCommand != null) {
+            autonomousCommand.schedule();
+        }
+    }
 
-  @Override
-  public void testExit() {}
+    @Override
+    public void teleopInit() {
+        if (autonomousCommand != null) {
+            autonomousCommand.cancel();
+        }
+    }
+
+    @Override
+    public void testInit() {
+        CommandScheduler.getInstance().cancelAll();
+    }
+
+    private void setLimelightThrottle(int throttle) {
+        LimelightHelpers.SetThrottle(Limelight1Constants.LIMELIGHT_NAME, throttle);
+        LimelightHelpers.SetThrottle(Limelight2Constants.LIMELIGHT_NAME, throttle);
+        LimelightHelpers.SetThrottle(Limelight3Constants.LIMELIGHT_NAME, throttle);
+    }
 }
